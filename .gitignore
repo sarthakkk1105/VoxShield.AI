@@ -1,0 +1,32 @@
+# data and environments
+data/
+.venv/
+.venv-xtts/
+recordings/
+models/cache/
+models/*/parity_audio/
+
+# Kaggle working files (credentials live in ~/.kaggle, never here)
+research/kaggle/out/
+research/kaggle/build/
+*.log
+
+# build artefacts
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+node_modules/
+.next/
+*.db
+.superpowers/
+
+# local tooling and OS files
+.env
+.env.*
+.DS_Store
+.agents/
+.cursor/
+.github/modernize/
+.agents/hooks.json
+.cursor/hooks.json
