@@ -468,13 +468,7 @@ Backend tests cover preprocessing, risk equations, session windowing, enrolment,
 - Add authenticated multi-user sessions, protected biometric storage, monitoring, and secure deployment.
 - Explore consent-based enterprise and telecom integrations with a human-in-the-loop verification workflow.
 
-## Project Team
 
-Department of Computer Engineering, MMCOE, Pune.
-
-Research paper contributors: Tanaya Tupkar, Aditya Dombe, **Sarthak Dehankar**, and Siddhesh Jejurkar.
-
-Repository: [sarthakkk1105/VoxShield.AI](https://github.com/sarthakkk1105/VoxShield.AI)
 
 ## License
 
