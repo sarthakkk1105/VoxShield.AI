@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="600" viewBox="0 0 380 600" role="img" aria-labelledby="title desc"><title id="title">SQLite data model</title><desc id="desc">A speaker can optionally be claimed by many calls. Each call contains zero or more window scores and incidents. Speaker deletion sets the foreign key to null. No raw audio is persisted.</desc>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="#577188"/></marker></defs>
+<rect x=".5" y=".5" width="379" height="599" rx="16" fill="#FFFFFF" stroke="#CFDEE9"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="190" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#172F43">SQLite data model</text>
+<text x="190" y="51" text-anchor="middle" font-size="13" font-weight="400" fill="#526D81">SQLAlchemy entities and relationships</text>
+<rect x="30" y="68" width="320" height="88" rx="11" fill="#EAF2FF" stroke="#4F80B6" stroke-width="1.5"/>
+<text x="190.0" y="93" text-anchor="middle" font-size="18" font-weight="700" fill="#173A64">speakers</text>
+<text x="190.0" y="114" text-anchor="middle" font-size="15" font-weight="400" fill="#173A64">id · name · voice embedding</text>
+<text x="190.0" y="133" text-anchor="middle" font-size="15" font-weight="400" fill="#173A64">consent · created_at</text>
+<path d="M190 156 V181" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="204" y="174" text-anchor="start" font-size="12" font-weight="400" fill="#526D81">optional 1 : many</text>
+<rect x="30" y="186" width="320" height="101" rx="11" fill="#F1EBFC" stroke="#8467B5" stroke-width="1.5"/>
+<text x="190.0" y="211" text-anchor="middle" font-size="18" font-weight="700" fill="#473070">calls</text>
+<text x="190.0" y="232" text-anchor="middle" font-size="15" font-weight="400" fill="#473070">id · claimed_speaker_id</text>
+<text x="190.0" y="251" text-anchor="middle" font-size="15" font-weight="400" fill="#473070">context · timing · model version</text>
+<text x="190.0" y="270" text-anchor="middle" font-size="15" font-weight="400" fill="#473070">peak risk · final / max level</text>
+<path d="M190 287 V310 H22 V507" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 362 H42" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M22 482 H42" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="45" y="326" width="305" height="88" rx="11" fill="#E4F5F0" stroke="#288575" stroke-width="1.5"/>
+<text x="197.5" y="351" text-anchor="middle" font-size="18" font-weight="700" fill="#13483D">window_scores</text>
+<text x="197.5" y="372" text-anchor="middle" font-size="14" font-weight="400" fill="#13483D">call_id · time · speech</text>
+<text x="197.5" y="391" text-anchor="middle" font-size="14" font-weight="400" fill="#13483D">probability · risk evidence · level</text>
+<rect x="45" y="447" width="305" height="88" rx="11" fill="#FFF2DB" stroke="#B77923" stroke-width="1.5"/>
+<text x="197.5" y="472" text-anchor="middle" font-size="18" font-weight="700" fill="#694513">incidents</text>
+<text x="197.5" y="493" text-anchor="middle" font-size="14" font-weight="400" fill="#694513">call_id · time · risk</text>
+<text x="197.5" y="512" text-anchor="middle" font-size="14" font-weight="400" fill="#694513">level · recommended action</text>
+<text x="190" y="560" text-anchor="middle" font-size="13" font-weight="400" fill="#526D81">Each call has many windows and incidents.</text>
+<text x="190" y="577" text-anchor="middle" font-size="13" font-weight="400" fill="#526D81">Raw audio is not stored in the database.</text>
+</g></svg>

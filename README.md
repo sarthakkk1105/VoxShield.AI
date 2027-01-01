@@ -11,11 +11,11 @@
 
 **VoxShield AI is a full-stack AI security application that analyzes live voice audio to detect synthetic speech and assess the risk of voice-cloning impersonation fraud.** Unlike a standalone audio deepfake classifier, the system combines four complementary signals — synthetic-speech probability, speaker mismatch, prosodic anomalies, and call context — into a dynamic risk score from 0 to 100.
 
-The application processes overlapping speech windows through a Python ML engine, streams results to a Next.js dashboard over WebSockets, and records risk timelines and incidents in a local database. Users receive actionable warnings rather than only a binary real/fake prediction.
+The application accepts live microphone audio, prerecorded demonstration scenarios and uploaded audio files. A Python ML engine processes overlapping speech windows and streams risk evidence to a Next.js dashboard over WebSockets. Users can inspect waveforms, view per-window risk timelines, review stored incidents and export reports as JSON or CSV. The system recommends protective actions rather than returning only a real/fake prediction.
 
 Developed as a **B.E. Computer Engineering final-year project at MMCOE, Pune**.
 
-[Quick Start](#quick-start) · [Architecture](#system-architecture) · [AI Pipeline](#ai-and-audio-processing-pipeline) · [Research Results](#research-and-evaluation) · [API Reference](#api-reference)
+[Features](#key-features) · [Architecture](#system-architecture) · [AI Pipeline](#ai-and-audio-processing-pipeline) · [Research Results](#research-and-evaluation) · [Quick Start](#quick-start) · [API Reference](#api-reference)
 
 > **Scope:** This is a research and demonstration prototype for decision support, not a production telecom interceptor. It recommends protective actions; it does not automatically block real telephone calls or transactions.
 
@@ -30,74 +30,23 @@ VoxShield addresses these challenges by combining acoustic evidence, claimed-spe
 | Feature | Implementation |
 | --- | --- |
 | Live voice monitoring | Browser microphone capture using Web Audio and AudioWorklet; continuous 16 kHz PCM streaming over WebSocket. |
+| Audio-file analysis | Drag and drop a browser-decodable audio file, inspect its waveform and quality, then send its PCM samples through the same backend inference pipeline. |
+| Local audio diagnostics | Sample rate, duration, channels, peak and RMS (dBFS), clipping, silence ratio, crest factor and DC offset; available even when the detector is offline. |
 | Audio deepfake detection | Frozen XLS-R 300M speech encoder, a trained logistic classifier, probability calibration, and temporal smoothing. |
 | Speaker verification | Consent-based voice enrolment and ECAPA-TDNN speaker embeddings with cosine similarity. |
 | Prosody analysis | Six pitch, voicing, intensity, and rhythm-related features scored using Mahalanobis distance. |
 | Context-aware fraud scoring | Four-signal fusion with dynamic thresholds based on known-caller status, request type, and urgency. |
-| Interactive dashboard | Live risk gauge, evidence bars, speech status, recommendation, risk timeline, and model version. |
+| Interactive dashboard | Overview, live risk gauge, evidence bars, speech status, recommendations, risk timeline and model readiness; light, dark and system themes. |
 | Call and incident history | Persistent call metadata, per-window scores, alerts, and historical timelines via SQLite. |
+| Report export | JSON reports and CSV score timelines or history exports for downstream review. |
 | Reproducible ML workflow | Dataset preparation, model comparisons, calibration, evaluation, model export, and versioned model bundles. |
 | Offline-capable demonstration | Runs locally after the pretrained models and frontend dependencies have been downloaded. |
 
 ## System Architecture
 
-```mermaid
-flowchart TD
-    subgraph Browser["Presentation layer - Next.js / React"]
-        MIC["Microphone / Web Audio"]
-        UI["Live dashboard"]
-        ENROL["Voice enrolment"]
-        HISTORY["Call history"]
-        CTX["Caller and request context"]
-        WORKLET["AudioWorklet / 16 kHz PCM"]
-        MIC --> WORKLET
-    end
+The browser provides the user interface, the FastAPI service handles REST requests and WebSocket sessions, and the local Python engine performs feature extraction and risk scoring. Model outputs flow back to the dashboard while structured results are written to SQLite.
 
-    subgraph Server["Application layer - FastAPI / Uvicorn"]
-        WS["WebSocket /ws/call"]
-        REST["REST /api"]
-        SC["Recorded demo scenarios"]
-        SESSION["Per-call buffer and session"]
-        RECOG["Speaker enrolment"]
-        PERSIST["Call, window and incident persistence"]
-        SC --> SESSION
-        WS --> SESSION
-        REST --> RECOG
-    end
-
-    subgraph ML["Machine learning and decision layer - PyTorch"]
-        VAD["Speech activity gating"]
-        PRE["Loudness normalization and denoising"]
-        SSL["XLS-R classifier + calibration + EMA"]
-        SPK["ECAPA-TDNN speaker similarity"]
-        PRO["Praat prosody anomaly"]
-        FUSION["Context-aware risk fusion"]
-        LEVEL["Risk level and recommended action"]
-        VAD -->|Speech present| PRE
-        PRE --> SSL
-        PRE --> SPK
-        PRE --> PRO
-        SSL --> FUSION
-        SPK --> FUSION
-        PRO --> FUSION
-        FUSION --> LEVEL
-    end
-
-    WORKLET -->|100 ms binary frames| WS
-    CTX -->|Context updates| WS
-    SESSION --> VAD
-    SESSION -->|Current context| FUSION
-    ENROL -->|Three clips and consent| REST
-    RECOG -->|Embedding| DB[("SQLite / SQLAlchemy")]
-    DB -->|Optional claimed-speaker reference| SESSION
-    LEVEL --> PERSIST --> DB
-    LEVEL -->|Hop result JSON| WS
-    WS -->|Live score updates| UI
-    HISTORY <-->|REST JSON| REST
-    REST --> DB
-    BUNDLE[("Versioned model bundle")] --> SSL
-    BUNDLE --> FUSION
-```
+![System architecture](docs/diagrams/system-architecture.svg)
 
 ### System design highlights
 
@@ -109,26 +58,7 @@ flowchart TD
 
 ## AI and Audio Processing Pipeline
 
-```mermaid
-flowchart LR
-    A["16 kHz mono PCM"] --> B["2 s sliding window"]
-    B --> C{"Speech ratio >= 30%?"}
-    C -->|No| D["Skip new model inference"]
-    C -->|Yes| E["Normalize / denoise"]
-    E --> F["XLS-R layer 6"]
-    E --> G["ECAPA-TDNN"]
-    E --> H["Praat features"]
-    F --> I["Logistic head / sigmoid / EMA"]
-    G --> J["Cosine similarity / mismatch"]
-    H --> K["Mahalanobis anomaly"]
-    I --> L["Weighted risk fusion"]
-    J --> L
-    K --> L
-    M["Call context"] --> L
-    L --> N["Risk 0-100 / warning / log"]
-    D --> O["Retain prior acoustic evidence"]
-    O --> L
-```
+![Audio processing and risk detection pipeline](docs/diagrams/detection-pipeline.svg)
 
 ### 1. Audio capture, preprocessing and windowing
 
@@ -143,7 +73,19 @@ Microphone audio is captured using `getUserMedia` and an AudioWorklet. The clien
 | Minimum speech fraction | 30% |
 | Loudness target | -23 dBFS |
 
-Silero VAD screens each window for speech. Speech-containing windows undergo loudness normalization, stationary noise reduction through spectral gating, and a second loudness normalization. Silence does not update the learned acoustic evidence. The first complete analysis window becomes available after two seconds; computation and transport add further latency.
+Silero VAD screens each window for speech. Speech-containing windows undergo loudness normalization, stationary noise reduction through spectral gating, and a second loudness normalization. Silence does not update the learned acoustic evidence; prior evidence is retained, and the risk score is unavailable until the first speech-containing window. The first complete analysis window becomes available after two seconds; computation and transport add further latency.
+
+### Audio-file analysis workflow
+
+![Audio-file analysis workflow](docs/diagrams/audio-file-analysis.svg)
+
+1. Select or drop an audio file. The browser decodes it using the Web Audio API; format support depends on the browser (for example, WAV or MP3).
+2. Compute local signal diagnostics and waveform peaks for playback and inspection.
+3. Mix multichannel samples to mono and downsample to signed 16-bit PCM at 16 kHz.
+4. Open the existing `/ws/call` session, supply caller context and an optional claimed speaker, and stream sample chunks to the detector.
+5. Collect risk evidence and the session summary, then export the analysis as JSON or CSV.
+
+Waveform playback and quality diagnostics work locally without the backend. AI classification requires the running FastAPI service and loaded model bundle. File analysis reuses the existing microphone-source protocol; its saved call can therefore appear under that source in history rather than a distinct upload category.
 
 ### 2. Four complementary risk signals
 
@@ -158,7 +100,7 @@ Silero VAD screens each window for speech. Speech-containing windows undergo lou
 
 ### 3. Risk fusion and decision policy
 
-For each analyzable window, the system combines normalized evidence into one weighted risk score:
+For each analyzable window, the system combines normalized evidence into one weighted risk score (call context is supplied by the user, independently of the audio features):
 
 ```math
 R = 100 \frac{w_s q + w_v r_{spk} + w_p r_{pro} + w_c r_{ctx}}{w_s + w_v + w_p + w_c}
@@ -181,8 +123,8 @@ These ranges are for zero context risk; the actual boundaries adapt during the c
 
 | Layer | Technologies |
 | --- | --- |
-| Frontend | Next.js, React, TypeScript, CSS, Recharts |
-| Live audio | Web Audio API, AudioWorklet, getUserMedia, PCM |
+| Frontend | Next.js, React, TypeScript, CSS, Recharts, Lucide React, Geist, IBM Plex Mono |
+| Browser audio | Web Audio API, AudioWorklet, getUserMedia, AudioContext.decodeAudioData, PCM, Canvas |
 | Backend | Python, FastAPI, Uvicorn, WebSockets, REST APIs |
 | Deep learning | PyTorch, Hugging Face Transformers, XLS-R, SpeechBrain ECAPA-TDNN |
 | Signal processing | NumPy, Librosa, SoundFile, noisereduce, Silero VAD, Praat-Parselmouth |
@@ -194,17 +136,20 @@ These ranges are for zero context risk; the actual boundaries adapt during the c
 
 | Page | Capability |
 | --- | --- |
-| **Live call** (`/`) | Monitor microphone audio or select a bundled scenario, choose the claimed speaker and context, and view live scores and recommendations. |
-| **Enrol voices** (`/enrol`) | Record or upload exactly three voice clips with consent; build an enrolled speaker profile. |
-| **History** (`/history`) | Review completed calls, peak and final risk levels, and associated incidents. |
-| **Call details** (`/history/[id]`) | Inspect the individual call's window-by-window evidence timeline and incident records. |
+| **Landing page** (`/`) | Explain the project and navigate into the application. |
+| **Overview** (`/dashboard`) | View detector readiness, risk information, recent activity and shortcuts. |
+| **Live monitoring** (`/live`) | Monitor microphone audio or play a bundled scenario, set caller context and view live scores. |
+| **Analyze audio** (`/analyze`) | Inspect and play an audio file, view its quality diagnostics and run AI analysis; export results. |
+| **Voice enrolment** (`/enrol`) | Record or upload three clips with consent to establish an enrolled speaker profile. |
+| **Reports & history** (`/history`) | Search, filter, sort and export stored call analyses and scenario results. |
+| **Call details** (`/history/[id]`) | View window-level risk evidence, timeline and incidents; export JSON or CSV. |
 
 ## Quick Start
 
 ### Prerequisites
 
 - Python **3.12** (the pinned, tested dependency set)
-- Node.js **22.12+** and npm
+- Node.js **22.13+ within the 22.x release line** or **Node.js 24 LTS**, with npm (the current frontend lockfile requires these versions for its tooling)
 - Git
 - Approximately 3 GB of free disk space for speech-model downloads
 - Internet access for the initial setup; subsequent local demonstrations can run offline
@@ -263,11 +208,11 @@ Windows instructions are a manual translation of the repository's setup, not a s
 | Health / active model info | http://localhost:8765/api/health |
 | Live WebSocket | ws://localhost:8765/ws/call |
 
-Allow microphone access on localhost to test live monitoring.
+Open **Live monitoring** at http://localhost:3000/live and allow microphone access to test it. Open **Analyze audio** at http://localhost:3000/analyze to analyze a file. The dashboard overview is at http://localhost:3000/dashboard.
 
 ### Try the built-in demonstration
 
-The repository ships with four scenarios: **Genuine enrolled caller**, **Genuine caller asks for money**, **Unknown synthetic voice asks for an OTP**, and **Genuine Hindi speaker**. Select a scenario in Live call, monitor the evidence bars and risk level, then open History to review the recorded result. Scenario labels are expectations, not guaranteed results on every device.
+The repository ships with four scenarios: **Genuine enrolled caller**, **Genuine caller asks for money**, **Unknown synthetic voice asks for an OTP**, and **Genuine Hindi speaker**. Select a scenario in Live monitoring, monitor the evidence bars and risk level, then open Reports & history to review the recorded result. Scenario labels are expectations, not guaranteed results on every device.
 
 Voice enrolment requires consent and exactly three clips, each with at least one second of detected speech. Enrolled speakers can be deleted from the application.
 
@@ -289,26 +234,7 @@ REST routes are implemented in [backend/vsguard/api/](backend/vsguard/api/). Fas
 
 ### WebSocket lifecycle
 
-```mermaid
-sequenceDiagram
-    participant UI as Next.js dashboard
-    participant API as FastAPI WebSocket
-    participant ENG as CallSession / ML engine
-    participant DB as SQLite
-    UI->>API: start (source, claimed speaker, context)
-    API->>DB: Create call record
-    API-->>UI: started (call ID, model version)
-    loop While monitoring
-        UI->>API: Binary PCM frames or context JSON
-        API->>ENG: Feed audio and score each complete hop
-        ENG-->>API: Hop evidence, risk, level and action
-        API->>DB: Persist scores and new escalations
-        API-->>UI: hop (JSON)
-    end
-    UI->>API: stop
-    API->>DB: Save call summary
-    API-->>UI: summary (peak risk, level, timing)
-```
+![WebSocket monitoring session lifecycle](docs/diagrams/websocket-lifecycle.svg)
 
 In scenario mode, the server reads bundled audio and feeds the same engine at real-time pace. No binary upload is required for that mode.
 
@@ -316,39 +242,7 @@ In scenario mode, the server reads bundled audio and feeds the same engine at re
 
 The SQLAlchemy schema includes four principal entities:
 
-```mermaid
-erDiagram
-    SPEAKERS |o--o{ CALLS : "optionally claimed by"
-    CALLS ||--o{ WINDOW_SCORES : contains
-    CALLS ||--o{ INCIDENTS : records
-    SPEAKERS {
-        int id PK
-        string name
-        binary embedding
-        boolean consent
-    }
-    CALLS {
-        int id PK
-        int claimed_speaker_id FK
-        string model_version
-        float peak_R
-        string max_level
-    }
-    WINDOW_SCORES {
-        int id PK
-        int call_id FK
-        float t
-        float R
-        string level
-    }
-    INCIDENTS {
-        int id PK
-        int call_id FK
-        float t
-        string level
-        string action
-    }
-```
+![SQLite data model and relationships](docs/diagrams/data-model.svg)
 
 The speaker foreign key on calls is nullable. Deleting a speaker removes that reference without deleting the historical call.
 
@@ -415,9 +309,9 @@ VoxShield.AI/
 │   ├── tests/            # Backend unit, integration and parity tests
 │   └── pyproject.toml
 ├── frontend/
-│   ├── src/app/          # Next.js pages: live call, enrolment, history
-│   ├── src/components/   # Gauge, evidence bars, context controls, timeline
-│   ├── src/lib/          # API client, call state and audio utilities
+│   ├── src/app/          # Landing, dashboard, live, analyze, enrol, history
+│   ├── src/components/   # Console shell, theme, gauge, evidence, waveform
+│   ├── src/lib/          # API client, audio processing, report exports
 │   ├── public/           # AudioWorklet and static assets
 │   └── package.json
 ├── models/
@@ -428,7 +322,9 @@ VoxShield.AI/
 ├── results/              # Metrics, benchmark JSON, plots
 ├── paper/                # Research manuscript and builders
 ├── scripts/              # Setup, demo, prefetch and rehearsal utilities
-├── docs/                 # Detailed implementation design and plan
+├── docs/
+│   ├── diagrams/         # Mobile-friendly SVG diagrams
+│   └── superpowers/      # Detailed implementation design and plan
 ├── constraints.txt       # Pinned Python dependency versions
 ├── LICENSE
 └── README.md
@@ -443,7 +339,7 @@ VoxShield.AI/
 | `VSGUARD_DEVICE` | ML device override | MPS if available, otherwise CPU |
 | `NEXT_PUBLIC_API` | Frontend backend base URL (WebSocket URL derived from it) | `http://localhost:8765` |
 
-The API permits local dashboard origins by default. Remote hosting would additionally require appropriate CORS, TLS, access controls, and deployment configuration.
+The API permits local dashboard origins by default. Remote hosting would additionally require appropriate CORS, TLS, access controls, and deployment configuration. The file analyzer sends decoded PCM to the same detector and does not expose a separate upload REST endpoint.
 
 From the repository root on macOS/Linux:
 
@@ -458,7 +354,15 @@ With the application running, check the bundled scenarios and per-window process
 .venv/bin/python scripts/rehearse.py
 ```
 
-Backend tests cover preprocessing, risk equations, session windowing, enrolment, WebSocket lifecycle, database behaviour, and model-bundle loading. Slow parity tests require the real model downloads and additional research audio; they are excluded by default. The frontend has tests for downsampling, WAV encoding, and call-state transitions.
+Backend tests cover preprocessing, risk equations, session windowing, enrolment, WebSocket lifecycle, database behaviour, and model-bundle loading. Slow parity tests require the real model downloads and additional research audio; they are excluded by default. The frontend has tests for downsampling, WAV encoding, call-state transitions and audio-file analysis helpers such as waveform peaks, duration formatting and audio quality diagnostics.
+
+## Engineering Highlights
+
+- **Unified inference path:** microphone streaming, prerecorded scenarios and decoded audio files use the same stateful backend engine.
+- **Explainable evidence:** synthetic-speech probability, speaker mismatch, prosody anomaly and caller context remain inspectable alongside the fused risk score.
+- **Separation of concerns:** browser capture, signal conditioning, learned feature extraction, risk policy, WebSocket transport and persistence are independently organized.
+- **Research-to-runtime reproducibility:** a versioned model bundle connects the trained detector, calibration, risk parameters and recorded experiments to the running application.
+- **Privacy-aware architecture:** the database stores derived voice embeddings and risk metadata, not raw live or enrolment audio; voice embeddings nevertheless require protection.
 
 ## Limitations and Future Scope
 
@@ -467,8 +371,6 @@ Backend tests cover preprocessing, risk equations, session windowing, enrolment,
 - Extend performance testing to less capable CPUs and optimize inference to sustain the 500 ms update interval.
 - Add authenticated multi-user sessions, protected biometric storage, monitoring, and secure deployment.
 - Explore consent-based enterprise and telecom integrations with a human-in-the-loop verification workflow.
-
-
 
 ## License
 

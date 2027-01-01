@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="793" viewBox="0 0 380 793" role="img" aria-labelledby="title desc"><title id="title">Detection pipeline</title><desc id="desc">16 kHz PCM is windowed and checked for speech using Silero VAD. Speech is normalized and denoised. XLS-R, ECAPA and prosody evidence with user context feed risk fusion. Non-speech retains existing evidence; no risk is assigned before the first speech window.</desc>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="#577188"/></marker></defs>
+<rect x=".5" y=".5" width="379" height="792" rx="16" fill="#FFFFFF" stroke="#CFDEE9"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="190" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#172F43">Detection pipeline</text>
+<text x="190" y="51" text-anchor="middle" font-size="13" font-weight="400" fill="#526D81">2-second windows · 0.5-second hop</text>
+<rect x="24" y="67" width="332" height="64" rx="11" fill="#EAF2FF" stroke="#4F80B6" stroke-width="1.5"/>
+<text x="190.0" y="92" text-anchor="middle" font-size="18" font-weight="700" fill="#173A64">16 kHz mono PCM</text>
+<text x="190.0" y="113" text-anchor="middle" font-size="15" font-weight="400" fill="#173A64">Signed 16-bit audio stream</text>
+<path d="M190 131 V151" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="24" y="156" width="332" height="64" rx="11" fill="#F1F5F9" stroke="#8298B0" stroke-width="1.5"/>
+<text x="190.0" y="181" text-anchor="middle" font-size="18" font-weight="700" fill="#24394B">Sliding audio buffer</text>
+<text x="190.0" y="202" text-anchor="middle" font-size="15" font-weight="400" fill="#24394B">2 s windows · 75% overlap</text>
+<path d="M190 220 V240" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="24" y="245" width="332" height="64" rx="11" fill="#FFF2DB" stroke="#B77923" stroke-width="1.5"/>
+<text x="190.0" y="270" text-anchor="middle" font-size="18" font-weight="700" fill="#694513">Silero VAD</text>
+<text x="190.0" y="291" text-anchor="middle" font-size="15" font-weight="400" fill="#694513">At least 30% speech?</text>
+<path d="M190 309 V329 H103 V347" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M190 329 H279 V347" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="65" y="343" text-anchor="middle" font-size="13" font-weight="700" fill="#13483D">Yes</text>
+<text x="230" y="343" text-anchor="middle" font-size="13" font-weight="700" fill="#694513">No</text>
+<rect x="15" y="350" width="170" height="64" rx="11" fill="#E4F5F0" stroke="#288575" stroke-width="1.5"/>
+<text x="100.0" y="375" text-anchor="middle" font-size="16" font-weight="700" fill="#13483D">Preprocess</text>
+<text x="100.0" y="396" text-anchor="middle" font-size="13" font-weight="400" fill="#13483D">Normalize · denoise</text>
+<rect x="195" y="350" width="170" height="64" rx="11" fill="#F1F5F9" stroke="#8298B0" stroke-width="1.5"/>
+<text x="280.0" y="375" text-anchor="middle" font-size="16" font-weight="700" fill="#24394B">Skip inference</text>
+<text x="280.0" y="396" text-anchor="middle" font-size="13" font-weight="400" fill="#24394B">Keep prior evidence</text>
+<path d="M100 414 V435" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M280 414 H369 V669 H344" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<rect x="24" y="438" width="332" height="201" rx="12" fill="#F8FCFA" stroke="#288575" stroke-width="1.5"/>
+<text x="190" y="464" text-anchor="middle" font-size="18" font-weight="700" fill="#13483D">Evidence signals</text>
+<rect x="38" y="476" width="304" height="34" rx="6" fill="#E4F5F0"/>
+<text x="190" y="489" text-anchor="middle" font-size="13" font-weight="700" fill="#13483D">Synthetic speech</text>
+<text x="190" y="504" text-anchor="middle" font-size="12" font-weight="400" fill="#13483D">XLS-R + logistic head · EMA</text>
+<rect x="38" y="515" width="304" height="34" rx="6" fill="#EAF2FF"/>
+<text x="190" y="528" text-anchor="middle" font-size="13" font-weight="700" fill="#173A64">Speaker mismatch</text>
+<text x="190" y="543" text-anchor="middle" font-size="12" font-weight="400" fill="#173A64">ECAPA-TDNN · cosine similarity</text>
+<rect x="38" y="554" width="304" height="34" rx="6" fill="#F1EBFC"/>
+<text x="190" y="567" text-anchor="middle" font-size="13" font-weight="700" fill="#473070">Prosody anomaly</text>
+<text x="190" y="582" text-anchor="middle" font-size="12" font-weight="400" fill="#473070">Praat · Mahalanobis distance</text>
+<rect x="38" y="593" width="304" height="34" rx="6" fill="#FFF2DB"/>
+<text x="190" y="606" text-anchor="middle" font-size="13" font-weight="700" fill="#694513">Call context</text>
+<text x="190" y="621" text-anchor="middle" font-size="12" font-weight="400" fill="#694513">Caller · request · urgency</text>
+<path d="M190 639 V659" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="38" y="664" width="304" height="68" rx="11" fill="#FFF2DB" stroke="#B77923" stroke-width="1.5"/>
+<text x="190.0" y="689" text-anchor="middle" font-size="18" font-weight="700" fill="#694513">Risk fusion</text>
+<text x="190.0" y="710" text-anchor="middle" font-size="15" font-weight="400" fill="#694513">0–100 · contextual thresholds</text>
+<path d="M190 732 V748" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="38" y="753" width="304" height="27" rx="11" fill="#EAF2FF" stroke="#4F80B6" stroke-width="1.5"/>
+<text x="190.0" y="772.5" text-anchor="middle" font-size="15" font-weight="700" fill="#173A64">Risk level + recommendation</text>
+</g></svg>

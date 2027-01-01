@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="600" viewBox="0 0 380 600" role="img" aria-labelledby="title desc"><title id="title">Audio-file analysis</title><desc id="desc">The browser decodes files and computes quality/waveform, mixes mono and down-samples to 16 kHz. The same FastAPI WebSocket inference session returns evidence and a summary. JSON and CSV reports are downloadable. Local inspection works without server.</desc>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="#577188"/></marker></defs>
+<rect x=".5" y=".5" width="379" height="599" rx="16" fill="#FFFFFF" stroke="#CFDEE9"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="190" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#172F43">Audio-file analysis</text>
+<text x="190" y="51" text-anchor="middle" font-size="13" font-weight="400" fill="#526D81">Local inspection + server inference</text>
+<rect x="24" y="68" width="332" height="65" rx="11" fill="#EAF2FF" stroke="#4F80B6" stroke-width="1.5"/>
+<text x="190.0" y="93" text-anchor="middle" font-size="18" font-weight="700" fill="#173A64">Choose an audio file</text>
+<text x="190.0" y="114" text-anchor="middle" font-size="15" font-weight="400" fill="#173A64">Drop or select a supported file</text>
+<path d="M190 133 V153" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="24" y="156" width="332" height="65" rx="11" fill="#F1F5F9" stroke="#8298B0" stroke-width="1.5"/>
+<text x="190.0" y="181" text-anchor="middle" font-size="18" font-weight="700" fill="#24394B">Browser decoding</text>
+<text x="190.0" y="202" text-anchor="middle" font-size="15" font-weight="400" fill="#24394B">Web Audio · PCM samples</text>
+<path d="M190 221 V241" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="24" y="244" width="332" height="83" rx="11" fill="#E4F5F0" stroke="#288575" stroke-width="1.5"/>
+<text x="190.0" y="269" text-anchor="middle" font-size="18" font-weight="700" fill="#13483D">Local audio diagnostics</text>
+<text x="190.0" y="290" text-anchor="middle" font-size="15" font-weight="400" fill="#13483D">Waveform · RMS · peak · clipping</text>
+<text x="190.0" y="309" text-anchor="middle" font-size="15" font-weight="400" fill="#13483D">Silence · DC offset</text>
+<path d="M190 327 V347" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="24" y="350" width="332" height="65" rx="11" fill="#F1F5F9" stroke="#8298B0" stroke-width="1.5"/>
+<text x="190.0" y="375" text-anchor="middle" font-size="18" font-weight="700" fill="#24394B">Normalize input format</text>
+<text x="190.0" y="396" text-anchor="middle" font-size="15" font-weight="400" fill="#24394B">Mono · 16 kHz Int16 PCM</text>
+<path d="M190 415 V435" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="24" y="438" width="332" height="65" rx="11" fill="#F1EBFC" stroke="#8467B5" stroke-width="1.5"/>
+<text x="190.0" y="463" text-anchor="middle" font-size="18" font-weight="700" fill="#473070">FastAPI WebSocket</text>
+<text x="190.0" y="484" text-anchor="middle" font-size="15" font-weight="400" fill="#473070">Existing detection engine</text>
+<path d="M190 503 V523" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="24" y="526" width="332" height="60" rx="11" fill="#EAF2FF" stroke="#4F80B6" stroke-width="1.5"/>
+<text x="190.0" y="551" text-anchor="middle" font-size="18" font-weight="700" fill="#173A64">Risk report + export</text>
+<text x="190.0" y="572" text-anchor="middle" font-size="15" font-weight="400" fill="#173A64">Timeline · JSON / CSV</text>
+</g></svg>

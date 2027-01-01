@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="670" viewBox="0 0 380 670" role="img" aria-labelledby="title desc"><title id="title">System architecture</title><desc id="desc">Browser supplies microphone or file PCM and controls. FastAPI offers WebSocket and REST. The engine returns a risk score to the dashboard and persists scores and incidents with SQLite. REST reads the records and manages enrolment.</desc>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="#577188"/></marker></defs>
+<rect x=".5" y=".5" width="379" height="669" rx="16" fill="#FFFFFF" stroke="#CFDEE9"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="190" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#172F43">System architecture</text>
+<text x="190" y="51" text-anchor="middle" font-size="13" font-weight="400" fill="#526D81">Browser · AI engine · persistence</text>
+<rect x="24" y="67" width="332" height="89" rx="11" fill="#EAF2FF" stroke="#4F80B6" stroke-width="1.5"/>
+<text x="190.0" y="92" text-anchor="middle" font-size="18" font-weight="700" fill="#173A64">Next.js / React</text>
+<text x="190.0" y="113" text-anchor="middle" font-size="15" font-weight="400" fill="#173A64">Live monitor · audio analyzer</text>
+<text x="190.0" y="132" text-anchor="middle" font-size="15" font-weight="400" fill="#173A64">Dashboard · enrolment · reports</text>
+<path d="M190 156 V180" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="205" y="174" text-anchor="start" font-size="13" font-weight="400" fill="#526D81">PCM + JSON</text>
+<rect x="24" y="185" width="332" height="89" rx="11" fill="#F1EBFC" stroke="#8467B5" stroke-width="1.5"/>
+<text x="190.0" y="210" text-anchor="middle" font-size="18" font-weight="700" fill="#473070">FastAPI / Uvicorn</text>
+<text x="190.0" y="231" text-anchor="middle" font-size="15" font-weight="400" fill="#473070">WebSocket /ws/call</text>
+<text x="190.0" y="250" text-anchor="middle" font-size="15" font-weight="400" fill="#473070">REST /api · session state</text>
+<path d="M190 274 V295" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="24" y="300" width="332" height="90" rx="11" fill="#E4F5F0" stroke="#288575" stroke-width="1.5"/>
+<text x="190.0" y="325" text-anchor="middle" font-size="18" font-weight="700" fill="#13483D">ML detection engine</text>
+<text x="190.0" y="346" text-anchor="middle" font-size="15" font-weight="400" fill="#13483D">Speech preprocessing · encoders</text>
+<text x="190.0" y="365" text-anchor="middle" font-size="15" font-weight="400" fill="#13483D">Versioned paper-v1 model</text>
+<path d="M190 390 V412" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="24" y="417" width="332" height="69" rx="11" fill="#FFF2DB" stroke="#B77923" stroke-width="1.5"/>
+<text x="190.0" y="442" text-anchor="middle" font-size="18" font-weight="700" fill="#694513">Risk policy</text>
+<text x="190.0" y="463" text-anchor="middle" font-size="15" font-weight="400" fill="#694513">Evidence fusion · action advice</text>
+<path d="M190 486 V508 H101 V529" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M190 508 H279 V529" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="15" y="532" width="170" height="85" rx="11" fill="#EAF2FF" stroke="#4F80B6" stroke-width="1.5"/>
+<text x="100.0" y="557" text-anchor="middle" font-size="16" font-weight="700" fill="#173A64">WebSocket reply</text>
+<text x="100.0" y="578" text-anchor="middle" font-size="14" font-weight="400" fill="#173A64">Per-hop scores</text>
+<text x="100.0" y="597" text-anchor="middle" font-size="14" font-weight="400" fill="#173A64">Live UI updates</text>
+<rect x="195" y="532" width="170" height="85" rx="11" fill="#F1F5F9" stroke="#8298B0" stroke-width="1.5"/>
+<text x="280.0" y="557" text-anchor="middle" font-size="16" font-weight="700" fill="#24394B">SQLite database</text>
+<text x="280.0" y="578" text-anchor="middle" font-size="14" font-weight="400" fill="#24394B">Call history</text>
+<text x="280.0" y="597" text-anchor="middle" font-size="14" font-weight="400" fill="#24394B">Scores · incidents</text>
+<text x="190" y="642" text-anchor="middle" font-size="13" font-weight="400" fill="#526D81">REST also manages speaker enrolment</text>
+<text x="190" y="659" text-anchor="middle" font-size="13" font-weight="400" fill="#526D81">and retrieves stored history.</text>
+</g></svg>

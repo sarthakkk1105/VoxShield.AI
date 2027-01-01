@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="666" viewBox="0 0 380 666" role="img" aria-labelledby="title desc"><title id="title">WebSocket lifecycle</title><desc id="desc">Client sends start JSON, API creates call record and returns started. Audio frames and context updates lead to inference and stored per-hop results, returned to client. On stop call summary is persisted and returned.</desc>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="#577188"/></marker></defs>
+<rect x=".5" y=".5" width="379" height="665" rx="16" fill="#FFFFFF" stroke="#CFDEE9"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="190" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#172F43">WebSocket lifecycle</text>
+<text x="190" y="51" text-anchor="middle" font-size="13" font-weight="400" fill="#526D81">One session per connection</text>
+<rect x="24" y="68" width="332" height="65" rx="11" fill="#EAF2FF" stroke="#4F80B6" stroke-width="1.5"/>
+<text x="190.0" y="93" text-anchor="middle" font-size="18" font-weight="700" fill="#173A64">Start session</text>
+<text x="190.0" y="114" text-anchor="middle" font-size="15" font-weight="400" fill="#173A64">Client → API: source + context</text>
+<path d="M190 133 V151" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="24" y="154" width="332" height="83" rx="11" fill="#F1EBFC" stroke="#8467B5" stroke-width="1.5"/>
+<text x="190.0" y="179" text-anchor="middle" font-size="18" font-weight="700" fill="#473070">Session created</text>
+<text x="190.0" y="200" text-anchor="middle" font-size="15" font-weight="400" fill="#473070">API → DB: call record</text>
+<text x="190.0" y="219" text-anchor="middle" font-size="15" font-weight="400" fill="#473070">API → client: started</text>
+<path d="M190 237 V255" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="24" y="258" width="332" height="65" rx="11" fill="#F1F5F9" stroke="#8298B0" stroke-width="1.5"/>
+<text x="190.0" y="283" text-anchor="middle" font-size="18" font-weight="700" fill="#24394B">Stream / update</text>
+<text x="190.0" y="304" text-anchor="middle" font-size="15" font-weight="400" fill="#24394B">Client → API: PCM or context</text>
+<path d="M190 323 V341" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="24" y="344" width="332" height="65" rx="11" fill="#E4F5F0" stroke="#288575" stroke-width="1.5"/>
+<text x="190.0" y="369" text-anchor="middle" font-size="18" font-weight="700" fill="#13483D">Analyze each hop</text>
+<text x="190.0" y="390" text-anchor="middle" font-size="15" font-weight="400" fill="#13483D">Engine → API: risk and evidence</text>
+<path d="M190 409 V427" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="24" y="430" width="332" height="83" rx="11" fill="#F1EBFC" stroke="#8467B5" stroke-width="1.5"/>
+<text x="190.0" y="455" text-anchor="middle" font-size="18" font-weight="700" fill="#473070">Store + publish</text>
+<text x="190.0" y="476" text-anchor="middle" font-size="15" font-weight="400" fill="#473070">API → DB: windows / incidents</text>
+<text x="190.0" y="495" text-anchor="middle" font-size="15" font-weight="400" fill="#473070">API → client: hop JSON</text>
+<path d="M190 513 V531" stroke="#577188" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="24" y="534" width="332" height="83" rx="11" fill="#EAF2FF" stroke="#4F80B6" stroke-width="1.5"/>
+<text x="190.0" y="559" text-anchor="middle" font-size="18" font-weight="700" fill="#173A64">Stop + summarize</text>
+<text x="190.0" y="580" text-anchor="middle" font-size="15" font-weight="400" fill="#173A64">Client → API: stop</text>
+<text x="190.0" y="599" text-anchor="middle" font-size="15" font-weight="400" fill="#173A64">API → client: final summary</text>
+<text x="190" y="641" text-anchor="middle" font-size="13" font-weight="400" fill="#526D81">Repeat stream / analyze / publish while active.</text>
+</g></svg>
