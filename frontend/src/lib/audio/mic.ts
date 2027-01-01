@@ -1,6 +1,6 @@
 import { downsampleTo16k } from "./downsample";
 
-export interface MicHandle { stop: () => void; rate: number }
+export interface MicHandle { stop: () => void; rate: number; analyser?: AnalyserNode }
 
 /** Opens the microphone and calls onFrame with 100 ms of 16 kHz Int16 PCM at a time. */
 export async function startMic(onFrame: (pcm: Int16Array) => void): Promise<MicHandle> {
@@ -11,6 +11,8 @@ export async function startMic(onFrame: (pcm: Int16Array) => void): Promise<MicH
   const ctx = new AudioContext();
   await ctx.audioWorklet.addModule("/pcm-worklet.js");
   const src = ctx.createMediaStreamSource(stream);
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 1024;
   const node = new AudioWorkletNode(ctx, "pcm-tap");
   const frameIn = Math.round(ctx.sampleRate / 10);
   let buf = new Float32Array(0);
@@ -24,12 +26,15 @@ export async function startMic(onFrame: (pcm: Int16Array) => void): Promise<MicH
       buf = buf.slice(frameIn);
     }
   };
+  src.connect(analyser);
   src.connect(node);
   return {
     rate: ctx.sampleRate,
+    analyser,
     stop: () => {
       node.port.onmessage = null;
       src.disconnect();
+      analyser.disconnect();
       node.disconnect();
       stream.getTracks().forEach((t) => t.stop());
       void ctx.close();

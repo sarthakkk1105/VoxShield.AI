@@ -10,7 +10,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "geist": "^1.10.0",
+    "lucide-react": "^1.98.0",
     "next": "16.5.1",
+    "pixelarticons": "^2.4.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "recharts": "^3.11.3"

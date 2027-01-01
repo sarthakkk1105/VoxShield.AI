@@ -6,17 +6,21 @@ export const WS_URL = API.replace(/^http/, "ws") + "/ws/call";
 export interface Health {
   status: string; model_version: string; device: string; report: Record<string, unknown>;
   thresholds: number[]; beta: number; context: { unknown_caller: number; request: Record<string, number>; urgency_high: number };
+  weights?: { ws: number; wv: number; wp: number; wc: number };
 }
 export interface Speaker { id: number; name: string; created_at: string }
 export interface Scenario {
   id: string; title: string; description: string; files: string[]; claimed_speaker: string | null;
-  context: CallContext; expect: Level | null;
+  context: CallContext; expect: Level | null; label?: "genuine" | "attack" | null;
 }
 export interface CallContext { known_caller: boolean; request: "none" | "info" | "otp" | "money"; urgency: "low" | "high" }
 export interface CallRow {
   id: number; started_at: string; ended_at: string | null; source: string; scenario_id: string | null;
   claimed_speaker: string | null; context: CallContext; peak_R: number | null; max_level: Level | null;
   final_level: Level | null; first_alert_t: number | null; model_version: string;
+}
+export interface IncidentRow {
+  id: number; call_id: number; t: number; level: Level; R: number; action: string; created_at: string;
 }
 
 async function get<T>(path: string): Promise<T> {
@@ -30,6 +34,7 @@ export const api = {
   speakers: () => get<Speaker[]>("/api/speakers"),
   scenarios: () => get<Scenario[]>("/api/scenarios"),
   calls: () => get<CallRow[]>("/api/calls"),
+  incidents: () => get<IncidentRow[]>("/api/incidents"),
   call: (id: number | string) => get<CallRow & { windows: import("./callState").Hop[]; incidents: { t: number; level: Level; R: number; action: string }[] }>(`/api/calls/${id}`),
   async deleteSpeaker(id: number) {
     const r = await fetch(`${API}/api/speakers/${id}`, { method: "DELETE" });

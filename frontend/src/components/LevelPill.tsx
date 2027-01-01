@@ -1,7 +1,27 @@
+import { AlertOctagon, AlertTriangle, ShieldAlert, ShieldCheck } from "lucide-react";
 import type { Level } from "@/lib/callState";
-import { LEVEL_COLOR, LEVEL_ICON } from "./levels";
+import { LEVEL_CLASS } from "./levels";
 
-export default function LevelPill({ level }: { level: Level | null }) {
-  if (!level) return <span className="hint">–</span>;
-  return <span className="pill" style={{ color: LEVEL_COLOR[level], borderColor: LEVEL_COLOR[level] }}>{LEVEL_ICON[level]} {level}</span>;
+const ICONS = {
+  Low: ShieldCheck,
+  Moderate: AlertTriangle,
+  High: ShieldAlert,
+  Critical: AlertOctagon,
+} as const;
+
+export default function LevelPill({
+  level,
+  label,
+}: {
+  level: Level | null;
+  label?: string;
+}) {
+  if (!level) return <span className="mono" style={{ color: "var(--ink-subtle)" }}>—</span>;
+  const Icon = ICONS[level];
+  return (
+    <span className={`level-tag ${LEVEL_CLASS[level]}`}>
+      <Icon size={12} strokeWidth={2} aria-hidden="true" />
+      <span>{label ?? level}</span>
+    </span>
+  );
 }
